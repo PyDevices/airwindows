@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: Copyright (c) 2026 Brad Barnett
+# SPDX-FileCopyrightText: 2026 Brad Barnett
 #
 # SPDX-License-Identifier: MIT
 """Print how long a burst of noise rings in Galactic.
@@ -7,7 +7,11 @@ Plays a 20 ms burst into the reverb and prints the loudest sample of each
 quarter second or so, so you can see the tail build, hold and die away.
 
 Needs: audiodsp and this package, on CPython or a MicroPython built with both.
-Run it: python examples/galactic_tail.py
+
+Run it:
+
+    python examples/galactic_tail.py
+
 Tested on: CPython 3.12 (Linux), MicroPython unix port
 """
 
