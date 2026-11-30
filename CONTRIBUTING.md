@@ -112,3 +112,16 @@ A change to the generator must keep `tests/reference/check.py` passing for
 every plug-in it touches: each variant within 2 int16 steps of upstream.
 If it alters the three hashed renders, update `EXPECTED` and
 `EXPECTED_FAST` in `test_audioairwindows.py` and say why in the commit.
+
+## Examples
+
+Examples follow one style. Start each file with the three REUSE licence
+lines, then a docstring: a one-line imperative summary under 72 characters,
+a short paragraph on what it shows, then `Needs:`, `Run it:` and
+`Tested on:` in that order. Name only where it actually ran in `Tested on:`.
+Put the settings a reader may change in UPPER_CASE constants under a
+`# Change these to match your setup.` comment, and put a full-sentence
+comment above each step. Leave out internal references (issue numbers, bench
+port names, session history) and bold headings in docstrings. Draw with
+pygraphics, never `framebuf`. A rewrite changes comments and layout only,
+never behaviour.
