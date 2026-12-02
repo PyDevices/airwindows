@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.1 (2026-12-02)
+
+- Releases: an sdist on PyPI beside the wheels (#33)
+- examples: galactic_tail licence line and layout; CONTRIBUTING gains the example style (#31)
+
 ## v0.1.1.dev0 (2026-11-22)
 
 - ROADMAP: the PyPI release has shipped (#29)
