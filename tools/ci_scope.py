@@ -25,7 +25,9 @@ outputs and a step summary. It needs nothing installed.
   otherwise only the plug-ins whose kernels changed.
 - Everything runs, every plug-in included, for a manual run, when there is
   no earlier commit to compare with, when a workflow or this tool changed,
-  and for a deleted file outside the documentation.
+  and for a deleted file outside the documentation. The release workflows
+  are the exception: they check what they build themselves, and a change to
+  them alone runs nothing here.
 """
 
 import argparse
@@ -42,6 +44,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = ("*.md", "docs/*", "LICENSE", "NOTICE", "*/LICENSE")
 #: Documentation the generator writes: the cpython job checks it.
 GENERATED_DOCS = ("docs/reference/plugins.md",)
+#: Workflows that build and publish a release. They check what they build
+#: themselves (build-sdist.yml runs on a pull request that touches the
+#: packaging), and no job here exercises them, so they run nothing.
+RELEASE = (".github/workflows/build-sdist.yml",
+           ".github/workflows/publish-release-packages.yml",
+           ".github/workflows/prepare-release.yml",
+           ".github/workflows/tag-release.yml")
 #: Everything runs.
 FULL = (".github/*", "tools/ci_scope.py")
 #: The cpython matrix widens to every version on a pull request.
@@ -75,6 +84,10 @@ def is_docs(path):
     return _match(path, DOCS) and not _match(path, GENERATED_DOCS)
 
 
+def runs_nothing(path):
+    return is_docs(path) or _match(path, RELEASE)
+
+
 def scope(changed, deleted=(), event="pull_request", force_full=False):
     """What to run for ``changed`` (existing files) and ``deleted`` ones."""
     changed, deleted = sorted(set(changed)), sorted(set(deleted))
@@ -82,15 +95,16 @@ def scope(changed, deleted=(), event="pull_request", force_full=False):
     reasons = []
     if force_full:
         reasons.append("everything was asked for")
-    reasons += ["%s changed" % p for p in paths if _match(p, FULL)]
-    reasons += ["%s was deleted" % p for p in deleted if not is_docs(p)]
+    reasons += ["%s changed" % p for p in paths
+                if _match(p, FULL) and not _match(p, RELEASE)]
+    reasons += ["%s was deleted" % p for p in deleted if not runs_nothing(p)]
 
     if reasons:
         return {"full": True, "reasons": reasons, "cpython": True,
                 "versions": VERSIONS_ALL, "micropython": True,
                 "reference": "all", "plugins": [], "shards": SHARDS}
 
-    code = [p for p in paths if not is_docs(p)]
+    code = [p for p in paths if not runs_nothing(p)]
     cpython = bool(code)
     wide = event != "pull_request" or any(_match(p, WIDE) for p in code)
     micropython = any(_match(p, MICROPYTHON) for p in code)
@@ -134,7 +148,7 @@ def summary(result):
     if result["full"]:
         lines.append("Everything, because %s." % "; ".join(result["reasons"]))
     elif not result["cpython"]:
-        lines.append("Nothing: only documentation changed.")
+        lines.append("Nothing: only documentation or release workflows changed.")
     else:
         lines.append("- cpython on %s" % ", ".join(result["versions"]))
         lines.append("- micropython: %s" % (

@@ -1,0 +1,6 @@
+# The sdist builds the extension where no wheel fits, so it carries every
+# header and the plug-in list setup.py reads, beside the C sources
+# setuptools finds on its own.
+include VERSION
+include src/airwindows/selection.txt
+recursive-include src *.h
