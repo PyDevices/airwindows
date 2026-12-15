@@ -6,15 +6,13 @@
 Plays two seconds of stereo noise at 48 kHz through each effect, and then
 through all three chained (PurestDrive into ButterComp2 into Galactic),
 pulling 256-frame blocks, and prints the share of one core that real time
-takes, twice. The first figure pulls each block from Python, as this bench
-always has. Each of those pulls allocates a little, so the collector runs
-every few blocks and scans the noise and Galactic's delay lines: on a board
-that is up to a fifth of a core, and it moves with the heap. The second
-pulls from C with audiopump.pull, as an audio output does, which allocates
-nothing, so it is the effect and its binding alone. The source hands over
-its whole buffer at once, so its share is negligible.
+takes. The first column times one Python call per block. On a board those
+calls allocate, so the collector also scans the noise and Galactic's delay
+lines. The second column times one call to the audiodev pump for the whole
+run. On MicroPython the pump pulls the blocks in C. On CPython its loop
+runs in Python.
 
-Run it with CPython or MicroPython, on a desktop or a board:
+Run it with OmniPython, audiodsp and audioairwindows installed:
 
     python tools/bench.py
     mpremote run tools/bench.py
@@ -29,11 +27,7 @@ import time
 
 import audioairwindows as aw
 import audiocore
-
-try:
-    import audiopump
-except ImportError:
-    audiopump = None
+from audiodev import pump
 
 RATE = 48000
 SECONDS = 2
@@ -62,9 +56,10 @@ def noise():
 def pull_blocks(node, native):
     """BLOCKS blocks from node, in microseconds."""
     if native:
-        status = bytearray(audiopump.STATUS_BYTES)
+        engine = pump.module()
+        status = bytearray(engine.STATUS_BYTES)
         start = clock()
-        audiopump.pull(node, BLOCKS, status)
+        engine.pull(node, BLOCKS, status)
         return since(clock(), start)
     start = clock()
     for _ in range(BLOCKS):
@@ -134,9 +129,10 @@ def main():
     print("audioairwindows", aw.__version__, getattr(aw, "__revision__", "?"),
           "fast path, tuned" if getattr(aw, "TUNED", False) else
           "fast path" if getattr(aw, "FAST", False) else "reference")
-    modes = (False, True) if audiopump else (False,)
-    print("%% of one core at 48 kHz stereo, pulled from Python%s" % (
-        " and from C" if audiopump else ""))
+    if not pump.available():
+        raise RuntimeError("This benchmark needs the audio pump")
+    modes = (False, True)
+    print("% of one core at 48 kHz stereo, pulled from Python and by the pump")
     for name, make in (
             ("Galactic", through(aw.Galactic)),
             ("PurestDrive", through(aw.PurestDrive, drive=1.0)),
