@@ -134,9 +134,10 @@ audio output does):
 | All three | 0.88 to 0.90 % | 0.92 % |
 
 On an ESP32-S3 at 240 MHz with octal PSRAM (a Waveshare ESP32-S3-Touch-LCD-7,
-MicroPython, same script), as a share of one core. The bench pulls each
-block twice over: from Python, as it always has, and from C with
-`audiopump.pull`, as an audio output does. Pulling from Python allocates,
+MicroPython, same script), as a share of one core. The bench runs each
+effect twice. The first run pulls each block from Python.
+The second gives the whole run to the audio pump through `audiodev`, so
+the loop runs in C on MicroPython. Pulling from Python allocates,
 so the collector runs every few blocks and scans the noise and Galactic's
 delay lines, which costs up to a fifth of a core and moves with the heap.
 The second column is the effect alone:
