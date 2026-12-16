@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.2rc2 (2026-12-16)
+
+- audioairwindows: import and render with audiodsp 0.6.21rc8 (#39)
+
 ## v0.1.2rc1 (2026-12-16)
 
 - Bench: compare per-block pulls with the audiodev pump (#36)
