@@ -107,7 +107,7 @@ jobs:
       - name: Test that wheel
         run: |
           python -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/python" -m pip install --disable-pip-version-check omnipython-audiodsp
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --disable-pip-version-check "omnipython-audiodsp>=0.6.21rc8"
           "$RUNNER_TEMP/venv/bin/python" -m pip install --disable-pip-version-check --no-index --no-deps built/*.whl
           # From outside the checkout, so the tests import the installed wheel.
           cd "$RUNNER_TEMP"

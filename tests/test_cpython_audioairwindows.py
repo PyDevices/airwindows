@@ -9,6 +9,7 @@ from array import array
 
 import audioairwindows
 import audiocore
+import audioutility
 
 RATE = 48000
 EFFECTS = (audioairwindows.Galactic, audioairwindows.PurestDrive,
@@ -51,6 +52,15 @@ class Surface(unittest.TestCase):
                     node.play(source(channels=channels))
                     result, data = audiocore.get_buffer(node)
                     self.assertEqual(len(bytes(data)), 256 * 2 * channels)
+
+    def test_source_error_renders_silence(self):
+        class FailedSource:
+            def _get_buffer(self, single_channel_output, audio_channel):
+                return audioutility.GET_BUFFER_ERROR, None
+
+        node = audioairwindows.PurestDrive()
+        node.play(FailedSource())
+        self.assertEqual(render(node, 1), render(audioairwindows.PurestDrive(), 1))
 
     def test_unknown_option_is_refused(self):
         for kind in EFFECTS:
