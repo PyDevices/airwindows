@@ -1,7 +1,7 @@
 # The type stub: mypy reads it, and stubtest imports audioairwindows under CPython and
 # fails when the stub and the code disagree about a name or a signature. A sample a user
 # would write must pass, and one with a planted error must fail. Runs when the stub, the
-# generator behind it or this file changes. About a minute.
+# generator behind it, the CPython module or this file changes. About a minute.
 name: Stubs
 
 on:
@@ -9,12 +9,14 @@ on:
     branches: [main]
     paths:
       - 'stubs/**'
+      - 'src/cpython/**'
       - 'tools/awgen/**'
       - 'tools/check_stubs.py'
       - '.github/workflows/stubs.yml'
   pull_request:
     paths:
       - 'stubs/**'
+      - 'src/cpython/**'
       - 'tools/awgen/**'
       - 'tools/check_stubs.py'
       - '.github/workflows/stubs.yml'
@@ -32,9 +34,9 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      # stubtest imports the module, so the published wheel is the runtime side; it
-      # brings audiodsp, whose own stubs the samples read.
-      - run: >
-          python -m pip install mypy --pre
-          omnipython-airwindows
+      # stubtest imports the module, so this checkout, built here, is the runtime
+      # side, beside the audiodsp it requires, whose own stubs the samples read.
+      - run: |
+          python -m pip install mypy setuptools numpy "omnipython-audiodsp>=0.6.21rc8"
+          python -m pip install --no-build-isolation .
       - run: python tools/check_stubs.py
