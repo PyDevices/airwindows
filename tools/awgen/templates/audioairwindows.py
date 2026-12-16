@@ -22,9 +22,9 @@ The nodes are audiodsp audio samples: they play any audiocore source and
 anything that plays an audiocore sample plays them.
 """
 
-from audiocore import (
-    GET_BUFFER_DONE, GET_BUFFER_ERROR, GET_BUFFER_MORE_DATA, _AudioSample,
-    get_buffer,
+from audiocore import _AudioSample
+from audioutility import (
+    GET_BUFFER_DONE, GET_BUFFER_ERROR, GET_BUFFER_MORE_DATA, get_buffer,
 )
 import _audioairwindows
 
@@ -146,11 +146,11 @@ class _Airwindows(_AudioSample):
                 if self._source is None:
                     break
                 result, data = get_buffer(self._source, False, 0)
-                data = bytes(data)
                 if result == GET_BUFFER_ERROR or len(data) < width:
                     if result == GET_BUFFER_DONE:
                         self._source = None
                     break
+                data = bytes(data)
                 self._pending = data[:len(data) // width * width]
                 self._source_done = result == GET_BUFFER_DONE
             run = min(FRAMES - produced, len(self._pending) // width)
