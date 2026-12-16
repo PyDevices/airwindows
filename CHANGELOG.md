@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.2rc1 (2026-12-16)
+
+- Bench: compare per-block pulls with the audiodev pump (#36)
+- Release workflows: move to publishing-v33 (#35)
+
 ## v0.1.1 (2026-12-02)
 
 - Releases: an sdist on PyPI beside the wheels (#33)
