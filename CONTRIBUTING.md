@@ -98,7 +98,7 @@ python tests/reference/check.py --faults --jobs 4 Name ...
 ```
 
 The stub ships in the wheel as the `audioairwindows-stubs` package. After
-changing it, run `python tools/check_stubs.py` with the published wheel installed:
+changing it, run `python tools/check_stubs.py` with this checkout installed:
 it checks the stub against the module and against two small samples.
 
 `policy.json` is where a plug-in's exceptions live, each with its reason:
