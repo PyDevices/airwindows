@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.2rc3 (2026-12-25)
+
+- proof of the release check
+
 ## v0.1.2rc2 (2026-12-16)
 
 - audioairwindows: import and render with audiodsp 0.6.21rc8 (#39)
