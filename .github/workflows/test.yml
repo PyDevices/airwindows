@@ -40,7 +40,13 @@ permissions:
   contents: read
 
 jobs:
+  # A Release pull request gets this check in place of the tests below.
+  release:
+    uses: PyDevices/.github/.github/workflows/reusable-release-pr-check.yml@publishing-v37
+
   scope:
+    needs: release
+    if: needs.release.outputs.release-only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
