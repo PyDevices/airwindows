@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.2 (2026-12-28)
+
+- Floors: audiodsp 0.7.0 (#43)
+- CI: a Release pull request runs the release check, not the full suite (#41)
+
 ## v0.1.2rc2 (2026-12-16)
 
 - audioairwindows: import and render with audiodsp 0.6.21rc8 (#39)
