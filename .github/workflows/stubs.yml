@@ -37,6 +37,6 @@ jobs:
       # stubtest imports the module, so this checkout, built here, is the runtime
       # side, beside the audiodsp it requires, whose own stubs the samples read.
       - run: |
-          python -m pip install mypy setuptools numpy "omnipython-audiodsp>=0.6.21rc8"
+          python -m pip install mypy setuptools numpy "omnipython-audiodsp>=0.7.0"
           python -m pip install --no-build-isolation .
       - run: python tools/check_stubs.py
