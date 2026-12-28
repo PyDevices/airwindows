@@ -1,7 +1,7 @@
 # Install
 
 The effects are audiodsp audio nodes, so audiodsp comes first: version
-0.6.21rc8 or later, on either Python.
+0.7.0 or later, on either Python.
 
 ## CPython
 
