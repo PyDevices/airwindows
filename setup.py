@@ -10,6 +10,10 @@ from setuptools import Extension, setup
 
 VERSION = Path(__file__).parent.joinpath("VERSION").read_text().strip()
 
+# Setuptools warns and omits the dependencies if a dynamic file is missing.
+if not Path(__file__).with_name("requirements.txt").read_text(encoding="utf-8").strip():
+    raise ValueError("requirements.txt is empty")
+
 # The commit this build comes from, for __revision__; the board builds work
 # it out the same way in micropython.mk and micropython.cmake.
 try:

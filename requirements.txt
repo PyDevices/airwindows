@@ -1,0 +1,1 @@
+omnipython-audiodsp>=0.7.0
