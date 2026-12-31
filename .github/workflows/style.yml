@@ -12,5 +12,17 @@ permissions:
   contents: read
 
 jobs:
+  dependency-floors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: |
+          python -m pip install packaging
+          python tools/dependency_floors.py --check
+
   style:
     uses: PyDevices/.github/.github/workflows/reusable-style-check.yml@publishing-v33

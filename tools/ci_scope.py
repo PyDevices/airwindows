@@ -55,12 +55,14 @@ RELEASE = (".github/workflows/build-sdist.yml",
 FULL = (".github/*", "tools/ci_scope.py")
 #: The cpython matrix widens to every version on a pull request.
 WIDE = ("src/*", "setup.py", "pyproject.toml", "manifest.py", "VERSION",
-        "DEPENDENCIES.lock", "stubs/*", "tools/awgen/templates/*")
+        "DEPENDENCIES.lock", "requirements.txt", "stubs/*",
+        "tools/awgen/templates/*")
 #: The micropython job.
 MICROPYTHON = ("src/*", "tools/awgen/*", "micropython.mk", "micropython.cmake",
                "manifest.py", "VERSION", "DEPENDENCIES.lock", "setup.py",
-               "pyproject.toml", "third_party/airwindows/ORIGIN.txt",
-               "tests/test_cross_runtime.py", "tests/test_audioairwindows.py",
+               "pyproject.toml", "requirements.txt",
+               "third_party/airwindows/ORIGIN.txt", "tests/test_cross_runtime.py",
+               "tests/test_audioairwindows.py",
                "examples/audioairwindows_simpletest.py")
 #: Every plug-in against upstream. tools/awgen/templates only shapes the
 #: Python and stub bindings, which the reference harness doesn't build.

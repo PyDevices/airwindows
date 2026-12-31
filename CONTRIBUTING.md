@@ -4,7 +4,7 @@
 
 ```sh
 python -m venv .venv
-.venv/bin/pip install setuptools numpy "omnipython-audiodsp>=0.7.0"
+.venv/bin/pip install setuptools numpy -r requirements.txt
 .venv/bin/pip install --no-build-isolation .
 .venv/bin/python -m unittest discover -s tests
 .venv/bin/python -m unittest discover -s tests -p 'check_*.py'
@@ -31,8 +31,9 @@ The tests are:
   compiler; without them it skips. It checks twelve plug-ins by default;
   `AW_REFERENCE_PLUGINS=all` checks every one, which takes hours.
 
-Everything the builds fetch or test against is pinned in
-[`DEPENDENCIES.lock`](DEPENDENCIES.lock), and CI reads its pins from there.
+CI reads the exact source checkout pins from [`DEPENDENCIES.lock`](DEPENDENCIES.lock).
+Package metadata and the Python test installs read the runtime floor from
+[`requirements.txt`](requirements.txt).
 
 ## Build and release wheels
 
@@ -54,8 +55,17 @@ change it in the same pull request. A release builds 30 wheels:
 - CPython 3.13 to 3.14, Pyodide wasm32: 2.
 
 Every wheel compiles all 530 plug-ins, so a release build takes much longer
-than a test run. Each wheel except the 3.15 ones, Android and Pyodide
-installs into a clean environment and runs the simple test.
+than a test run. The desktop wheel tests, including macOS arm64, set
+`PIP_NO_DEPS=1` throughout the test environment. They install the runtime
+requirements explicitly, install the wheel, and run the simple test. Android
+and Pyodide skip that test. The source archive job builds its wheel offline
+with `--no-deps`, installs the runtime requirements in a clean environment, and
+installs the built wheel with `--no-deps` before testing it.
+
+If the audiodsp floor changes, edit `requirements.txt` and run
+`python -m pip install packaging` and `python tools/dependency_floors.py --write`
+to refresh the install guide. Land the floor change before running "Prepare
+release". Update exact source checkout pins separately when the build needs them.
 
 To release, run the "Prepare release" workflow. It opens a pull request with
 `VERSION` and the changelog; merging it makes the tag and the GitHub Release,

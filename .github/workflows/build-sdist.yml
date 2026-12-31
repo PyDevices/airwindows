@@ -24,6 +24,7 @@ on:
       - setup.py
       - MANIFEST.in
       - pyproject.toml
+      - requirements.txt
       - .github/workflows/build-sdist.yml
   workflow_dispatch:
 
@@ -72,7 +73,8 @@ jobs:
               members = set(tar.getnames())
           # Every header and every plug-in the selection names.
           wanted = [str(p) for p in Path("src").rglob("*.h")]
-          wanted += ["src/airwindows/selection.txt", "src/cpython/_audioairwindows.c"]
+          wanted += ["requirements.txt", "src/airwindows/selection.txt",
+                     "src/cpython/_audioairwindows.c"]
           for line in Path("src/airwindows/selection.txt").read_text().splitlines():
               if line.strip() and not line.startswith("#"):
                   wanted.append(f"src/airwindows/plugins/{line.split()[0]}.c")
@@ -107,7 +109,7 @@ jobs:
       - name: Test that wheel
         run: |
           python -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/python" -m pip install --disable-pip-version-check "omnipython-audiodsp>=0.7.0"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --disable-pip-version-check -r requirements.txt
           "$RUNNER_TEMP/venv/bin/python" -m pip install --disable-pip-version-check --no-index --no-deps built/*.whl
           # From outside the checkout, so the tests import the installed wheel.
           cd "$RUNNER_TEMP"
